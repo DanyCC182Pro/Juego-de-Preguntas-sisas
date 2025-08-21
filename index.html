@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Propiedades de los Sistemas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-section {
+            margin-bottom: 30px;
+        }
+
+        .question-counter {
+            color: #7f8c8d;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .question {
+            font-size: 1.4em;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #ffffff;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 18px 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border-color: #27ae60;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border-color: #c0392b;
+            animation: incorrectShake 0.6s ease;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(0); }
+            10%, 30%, 70%, 90% { transform: translateX(-5px); }
+            40%, 60% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback.correct {
+            background: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+            border-left: 4px solid #27ae60;
+        }
+
+        .feedback.incorrect {
+            background: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+            border-left: 4px solid #c0392b;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .next-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            color: #2c3e50;
+        }
+
+        .results-section {
+            text-align: center;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .final-score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .final-score.excellent {
+            color: #27ae60;
+        }
+
+        .final-score.good {
+            color: #f39c12;
+        }
+
+        .final-score.needs-improvement {
+            color: #e74c3c;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .question {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="header">
+            <h1>🎯 Quiz: Propiedades de los Sistemas</h1>
+            <p>Pensamiento Sistémico - Ingeniería Industrial</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+
+        <div class="score-display">
+            <strong>Puntuación: <span id="score">0</span>/<span id="total">20</span></strong>
+        </div>
+
+        <div class="question-section" id="questionSection">
+            <div class="question-counter">
+                Pregunta <span id="currentQuestion">1</span> de <span id="totalQuestions">20</span>
+            </div>
+            
+            <div class="question" id="questionText"></div>
+            
+            <div class="options" id="optionsContainer"></div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <button class="next-btn" id="nextBtn">Siguiente Pregunta</button>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <h2>¡Quiz Completado! 🎉</h2>
+            <div class="final-score" id="finalScore"></div>
+            <p id="resultMessage"></p>
+            <button class="restart-btn" onclick="restartQuiz()">Reiniciar Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "¿Qué caracteriza principalmente a la sinergia en un sistema?",
+                options: [
+                    "La suma simple de las partes individuales",
+                    "El resultado de la interacción entre elementos que no puede explicarse por partes aisladas",
+                    "La capacidad de crecer constantemente",
+                    "La resistencia al cambio"
+                ],
+                correct: 1,
+                explanation: "La sinergia surge de las interacciones entre las partes y no puede explicarse examinando las partes de forma aislada."
+            },
+            {
+                question: "¿Qué significa que un sistema tenga dinamismo?",
+                options: [
+                    "Que permanece estático en el tiempo",
+                    "Que tiene capacidad de crecimiento y cambio constante",
+                    "Que se deteriora con el tiempo",
+                    "Que funciona de manera automática"
+                ],
+                correct: 1,
+                explanation: "El dinamismo implica que el sistema debe estar en constante cambio y tener capacidad de crecimiento."
+            },
+            {
+                question: "La entropía en un sistema se refiere a:",
+                options: [
+                    "Su capacidad de adaptación",
+                    "El desgaste que sufre con el transcurso del tiempo",
+                    "Su nivel de organización inicial",
+                    "Su capacidad de retroalimentación"
+                ],
+                correct: 1,
+                explanation: "La entropía se evidencia a través del desgaste que se genera en el sistema ocasionado por el transcurso del tiempo."
+            },
+            {
+                question: "¿Qué es la homeostasis en un sistema?",
+                options: [
+                    "El proceso de deterioro natural",
+                    "La adaptación del sistema para la supervivencia",
+                    "La centralización de funciones",
+                    "La optimización de recursos"
+                ],
+                correct: 1,
+                explanation: "La homeostasis es la adaptación del sistema para la supervivencia y su nivel de respuesta en la adaptación al entorno."
+            },
+            {
+                question: "La equifinalidad se define como:",
+                options: [
+                    "El final inevitable de todo sistema",
+                    "El proceso que permite llegar a un objetivo determinado",
+                    "La igualdad entre todos los elementos",
+                    "La finalización de procesos"
+                ],
+                correct: 1,
+                explanation: "La equifinalidad es el proceso que nos permite llegar a un camino u objetivo determinado."
+            },
+            {
+                question: "¿Qué mide la permeabilidad de un sistema?",
+                options: [
+                    "Su resistencia a fallos",
+                    "La cantidad de interacción entre el sistema y su entorno",
+                    "Su velocidad de procesamiento",
+                    "Su capacidad de almacenamiento"
+                ],
+                correct: 1,
+                explanation: "La permeabilidad mide la cantidad de interacción entre un sistema y su entorno, determinando qué tan abierto o cerrado es."
+            },
+            {
+                question: "Un sistema centralizado se caracteriza por:",
+                options: [
+                    "Tener múltiples núcleos independientes",
+                    "Poseer un núcleo que controla las demás partes",
+                    "Funcionar sin control alguno",
+                    "Tener elementos completamente autónomos"
+                ],
+                correct: 1,
+                explanation: "Un sistema centralizado posee un núcleo y las demás partes se activan según las órdenes emitidas por ese núcleo."
+            },
+            {
+                question: "¿Qué permite la adaptabilidad en un sistema?",
+                options: [
+                    "Mantener siempre los mismos procesos",
+                    "Aprender y modificar procesos basados en cambios del entorno",
+                    "Eliminar elementos innecesarios",
+                    "Acelerar todos los procesos"
+                ],
+                correct: 1,
+                explanation: "La adaptabilidad es la capacidad que tiene un sistema para aprender y modificar procesos basados en el cambio del entorno."
+            },
+            {
+                question: "La mantenibilidad de un sistema es:",
+                options: [
+                    "Su costo de operación",
+                    "La característica que permite mantenerse en funcionamiento",
+                    "Su tiempo de vida útil",
+                    "Su facilidad de instalación"
+                ],
+                correct: 1,
+                explanation: "La mantenibilidad es la característica que permite al sistema mantenerse en funcionamiento mediante mecanismos de balance."
+            },
+            {
+                question: "¿Cómo se logra la estabilidad en un sistema?",
+                options: [
+                    "Eliminando todas las entradas",
+                    "Manteniendo un balance a través del flujo constante de entradas",
+                    "Cerrando completamente el sistema",
+                    "Reduciendo al mínimo las interacciones"
+                ],
+                correct: 1,
+                explanation: "La estabilidad se logra manteniendo un balance a través del flujo constante de diferentes tipos de entradas."
+            },
+            {
+                question: "¿Cuándo ocurre un sistema armónico?",
+                options: [
+                    "Cuando nunca cambia",
+                    "Cuando se adapta a los cambios y puede estar estático según el entorno",
+                    "Cuando todos sus elementos son iguales",
+                    "Cuando funciona sin supervisión"
+                ],
+                correct: 1,
+                explanation: "Un sistema armónico se adapta a los cambios de su entorno pero también puede estar estático cuando el entorno lo determina."
+            },
+            {
+                question: "La optimización en un sistema ocurre cuando:",
+                options: [
+                    "Se eliminan elementos innecesarios",
+                    "Se realizan modificaciones para lograr objetivos",
+                    "Se aumenta la velocidad de procesamiento",
+                    "Se reduce el tamaño del sistema"
+                ],
+                correct: 1,
+                explanation: "La optimización se encuentra cuando se realizan modificaciones a un sistema para que pueda lograr sus objetivos."
+            },
+            {
+                question: "¿Qué indica la viabilidad de un sistema?",
+                options: [
+                    "Su costo de implementación",
+                    "Su capacidad de sobrevivencia y adaptación en un medio cambiante",
+                    "Su facilidad de uso",
+                    "Su popularidad en el mercado"
+                ],
+                correct: 1,
+                explanation: "La viabilidad indica la capacidad de sobrevivencia y adaptación de un sistema a un medio en cambio."
+            },
+            {
+                question: "¿Qué caracteriza a la retroalimentación en un sistema?",
+                options: [
+                    "La entrada de nuevos elementos",
+                    "Cuando las salidas se convierten en entradas",
+                    "La eliminación de elementos defectuosos",
+                    "El control externo del sistema"
+                ],
+                correct: 1,
+                explanation: "La retroalimentación ocurre cuando las salidas se convierten en entradas, permitiendo al sistema regular su comportamiento."
+            },
+            {
+                question: "¿Cuáles son los dos tipos de retroalimentación?",
+                options: [
+                    "Interna y externa",
+                    "Rápida y lenta",
+                    "Negativa (control) y positiva (amplificación)",
+                    "Manual y automática"
+                ],
+                correct: 2,
+                explanation: "La retroalimentación puede ser negativa (cuando prima el control) o positiva (cuando prima la amplificación de desviaciones)."
+            },
+            {
+                question: "¿A qué se refiere la incertidumbre en los sistemas?",
+                options: [
+                    "La falta de objetivos claros",
+                    "No es posible conocer totalmente un sistema físico ni todas sus variables",
+                    "La impredecibilidad de los usuarios",
+                    "Los errores de programación"
+                ],
+                correct: 1,
+                explanation: "La incertidumbre implica que no es posible conocer totalmente un sistema físico ni las variables ni los conocimientos."
+            },
+            {
+                question: "¿Qué replantea el concepto de organización en sistemas?",
+                options: [
+                    "Solo los costos operativos",
+                    "Problemas de totalidad, diferenciación, organización y control",
+                    "Únicamente la estructura jerárquica",
+                    "Solo los procesos administrativos"
+                ],
+                correct: 1,
+                explanation: "La organización replantea problemas de totalidad, diferenciación, organización y control."
+            },
+            {
+                question: "Según el material, ¿qué es un sistema?",
+                options: [
+                    "Un programa de computadora",
+                    "Un conjunto de elementos interrelacionados con un objetivo común",
+                    "Una organización empresarial",
+                    "Un método de trabajo"
+                ],
+                correct: 1,
+                explanation: "Un sistema es un conjunto de elementos interrelacionados que pueden considerarse como una sola entidad y tienen un objetivo común."
+            },
+            {
+                question: "¿Qué sucede con los sistemas altamente entrópicos?",
+                options: [
+                    "Se vuelven más eficientes",
+                    "Tienden a desaparecer con el tiempo",
+                    "Crecen exponencialmente",
+                    "Se automatizan completamente"
+                ],
+                correct: 1,
+                explanation: "Los sistemas altamente entrópicos tienden a desaparecer con el tiempo debido a que sus procesos se vuelven sistemáticos."
+            },
+            {
+                question: "Un sistema con alta permeabilidad se considera:",
+                options: [
+                    "Más cerrado",
+                    "Más abierto",
+                    "Más eficiente",
+                    "Más costoso"
+                ],
+                correct: 1,
+                explanation: "Dependiendo del nivel de permeabilidad (mayor o menor), se puede catalogar qué tan abierto o cerrado es un sistema."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = `${String.fromCharCode(65 + index)}) ${option}`;
+                optionElement.onclick = () => selectAnswer(index, optionElement);
